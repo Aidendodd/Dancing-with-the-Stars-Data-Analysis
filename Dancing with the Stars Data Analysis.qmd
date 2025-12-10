@@ -25,7 +25,7 @@ import seaborn as sns
 
 I read in the data using pandas and then displayed the first 5 rows.
 ```{python}
-df = pd.read_excel("/Users/aiden/Desktop/DataWrangling/Dancing-with-the-Stars-Data-Analysis/dancing_with_the_stars_dataset.xlsx")
+df = pd.read_excel("dancing_with_the_stars_dataset.xlsx")
 df.head()
 ```
 
