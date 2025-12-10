@@ -1,0 +1,112 @@
+---
+title: "Dancing with the Stars Data Analysis"
+format: gfm
+---
+
+## The Data
+
+The data -- `dancing with the stars dataset` -- comes from Kaggle. It contains information on the contestants, their ballroom partners, judges' scores, and season placements. I chose this data because I am interested in understanding how the stars win their season and if we can predict stars end of season placements. 
+
+I chose to import a number of packages to read in, model, and visualize the data. 
+
+```{python}
+import pandas as pd
+import statsmodels.api as sm
+import statsmodels.formula.api as smf
+import matplotlib.pyplot as plt
+import seaborn as sns
+```
+
+I read in the data using pandas and then displayed the first 5 rows.
+```{python}
+df = pd.read_excel("dancing_with_the_stars_dataset.xlsx")
+df.head()
+```
+
+## How does age affect celebrity placement?
+
+Next, I into the oldest and youngest winners by subsetting the data and sorting values
+
+Youngest:
+```{python}
+df[df['placement'] == 1].sort_values('celebrity_age_during_season', ascending=True).head()
+```
+
+Oldest:
+```{python}
+df[df['placement'] == 1].sort_values('celebrity_age_during_season', ascending=False).head()
+```
+
+These show that the oldest winner is Donny Osmond at 51 and the youngest is Laurie Hernandez at 16.
+
+Next I ran a linear regression to see how age affects placement for celebrities.
+
+```{python}
+age_model = smf.ols('placement ~ celebrity_age_during_season', data=df).fit()
+
+print(age_model.summary())
+```
+
+## Does industry affect celebrity placement?
+
+Does industry affect placements? And if so, which industries place higher? The first section below used a groupby function to see the average placement of an industry. The second one is a linear regression to see the correlation between industries and placement.
+
+```{python}
+df.groupby('celebrity_industry')['placement'].mean().sort_values()
+```
+
+```{python}
+industry_model = smf.ols('placement ~ celebrity_industry', data=df).fit()
+print(industry_model.summary())
+```
+
+## Which ballroom partner does the best based on their stars final placement?
+
+This utilizes a groupby function to see average placement for ballroom partners.
+
+```{python}
+df.groupby('ballroom_partner')['placement'].mean().sort_values()
+```
+
+## Visualizing age vs placement
+
+```{python}
+plt.figure(figsize=(8, 6))
+
+plt.scatter(
+    x = df['celebrity_age_during_season'],
+    y = df['placement'],
+    alpha=0.6,
+)
+plt.xlabel("Age During Season")
+plt.ylabel("Placement")
+plt.title("Age vs Placement in Dancing With the Stars")
+
+plt.show()
+```
+
+## Visualizing average placement by celebrity industry
+
+```{python}
+plt.figure(figsize=(14,6))  
+
+sns.barplot(
+    data=df,
+    y='celebrity_industry',
+    x='placement',
+    order=df.groupby('celebrity_industry')['placement'].mean().sort_values().index
+)
+
+plt.title("Average Placement by Celebrity Industry")
+plt.xlabel("Average Placement")
+plt.ylabel("Industry")
+plt.show()
+```
+## Results
+
+There is a meaningful connection between the celebrity's age and their placement as younger celebrities tend to win more than older ones. This is similar to a celebrity's industry as producers and musicians tend to win the most on average with fitness instructors, motivational speakers, and military coming close behind. It will be interesting to see how this changes in the future as the fan votes continue to increasingly sway the competition and with more social media influencers entering, we may see the social media personality industry win more. 
+
+## Link to dataset
+
+https://www.kaggle.com/datasets/brupley/dancing-with-the-stars-dataset
+
